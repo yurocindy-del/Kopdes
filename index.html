@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Kredit - Koperasi Merah Putih</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#0c0f1a;
+color:white;
+overflow:hidden;
+}
+
+#particles-js{
+position:fixed;
+width:100%;
+height:100%;
+z-index:0;
+}
+
+.container{
+position:relative;
+z-index:2;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(2px);
+padding:40px;
+border-radius:20px;
+width:380px;
+box-shadow:0 0 40px rgba(255,0,0,0.3);
+border:1px solid rgba(255,255,255,0.1);
+animation:fadeIn 1.5s ease;
+}
+
+.title{
+font-size:24px;
+font-weight:600;
+text-align:center;
+margin-bottom:25px;
+color:#ff0000;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border-radius:10px;
+border:none;
+outline:none;
+background:rgba(255,255,255,0.1);
+color:white;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:linear-gradient(45deg,#ff0000,#ff5e5e);
+color:white;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+box-shadow:0 0 20px red;
+}
+
+.result{
+margin-top:20px;
+background:rgba(0,0,0,0.4);
+padding:15px;
+border-radius:10px;
+text-align:center;
+}
+
+/* LOADING */
+.spinner{
+width:40px;
+height:40px;
+border:4px solid rgba(255,255,255,0.2);
+border-top:4px solid #ff0000;
+border-radius:50%;
+animation:spin 1s linear infinite;
+margin:10px auto;
+}
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+/* ===== TOP LIVE SYSTEM BAR ===== */
+.top-live-bar{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  padding:8px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid rgba(255,215,0,0.3);
+  z-index:9999;
+  font-size:13px;
+  letter-spacing:1px;
+}
+
+.live-indicator{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#FFD700;
+  font-weight:600;
+}
+
+.pulse-dot{
+  width:10px;
+  height:10px;
+  background:#f10;
+  border-radius:50%;
+  animation:pulse 1.2s infinite;
+  box-shadow:0 0 10px #f10;
+}
+
+@keyframes pulse{
+  0%{transform:scale(0.8); opacity:0.7;}
+  50%{transform:scale(1.4); opacity:1;}
+  100%{transform:scale(0.8); opacity:0.7;}
+}
+
+.live-datetime{
+  color:#ffffff;
+  font-weight:500;
+  display:flex;
+  gap:10px;
+}
+
+/* Supaya konten tidak ketutup bar */
+body{
+  padding-top:45px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="particles-js"></div>
+<!-- TOP LIVE SYSTEM BAR -->
+<div class="top-live-bar">
+  <div class="live-indicator">
+    <span class="pulse-dot"></span>
+    <span class="live-text">SYSTEM LIVE</span>
+  </div>
+
+  <div class="live-datetime">
+    <span id="liveDate"></span>
+    <span id="liveTime"></span>
+  </div>
+</div>
+
+<!-- HALAMAN HASIL SIMULASI -->
+<div class="container" id="halamanHasil" style="display:none;">
+<div class="card">
+
+<div class="title">
+Hasil Simulasi Kredit
+</div>
+
+<div class="result" id="hasilSimulasi"></div>
+
+<br>
+
+<div class="title">
+Formulir Pendaftaran
+</div>
+
+<input type="text" id="nama" placeholder="Nama Lengkap">
+
+<input type="text" id="wa" placeholder="Nomor WhatsApp">
+
+<input type="text" id="nik" placeholder="NIK KTP">
+
+<input type="text" id="alamat" placeholder="Alamat Lengkap">
+
+<select id="tujuan" onchange="cekTujuan()">
+<option value="">Pilih Tujuan Pinjam</option>
+<option value="Pertanian">Pertanian</option>
+<option value="Perkebunan">Perkebunan</option>
+<option value="Peternakan">Peternakan</option>
+<option value="Perikanan">Perikanan</option>
+<option value="Renovasi Rumah">Renovasi Rumah</option>
+<option value="Buka Usaha">Buka Usaha</option>
+<option value="UMKM">UMKM</option>
+<option value="Kebutuhan sehari-hari">Kebutuhan sehari-hari</option>
+<option value="lainnya">Tulis sendiri</option>
+</select>
+
+<input 
+type="text" 
+id="tujuanLain" 
+placeholder="Tulis tujuan pinjam..." 
+style="display:none;">
+
+<button onclick="kirimWA()">Kirim Pendaftaran</button>
+
+</div>
+</div>
+
+<div class="container">
+<div class="card">
+
+<div class="title">
+Simulasi Kredit<br>
+Kopdes Merah Putih |🇮🇩
+</div>
+
+<input 
+type="text"
+id="pinjaman"
+placeholder="Jumlah Pinjaman (Rp)"
+inputmode="numeric"
+pattern="[0-9]*"
+onkeyup="formatRupiah(this)">
+
+<select id="tenor">
+<option value="6">6 Bulan</option>
+<option value="12">12 Bulan</option>
+<option value="18">18 Bulan</option>
+<option value="24">24 Bulan</option>
+<option value="36">36 Bulan</option>
+<option value="48">48 Bulan</option>
+<option value="60">60 Bulan</option>
+</select>
+
+<button onclick="loadingSimulasi()">Simulasi Kredit</button>
+
+<div class="result" id="hasil">
+Hasil simulasi akan muncul di sini
+</div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+
+<script>
+
+particlesJS("particles-js",{
+"particles":{
+"number":{"value":80},
+"size":{"value":2},
+"move":{"speed":2},
+"line_linked":{
+"enable":true,
+"distance":150,
+"color":"#fff",
+"opacity":0.4,
+"width":1
+},
+"color":{"value":"#fff"}
+}
+});
+
+/* FORMAT RUPIAH INPUT */
+function formatRupiah(input){
+
+let angka = input.value.replace(/[^,\d]/g,'').toString();
+let split = angka.split(',');
+let sisa = split[0].length % 3;
+let rupiah = split[0].substr(0,sisa);
+let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+if(ribuan){
+let separator = sisa ? '.' : '';
+rupiah += separator + ribuan.join('.');
+}
+
+input.value = rupiah;
+
+}
+
+function getAngka(rp){
+return parseInt(rp.replace(/\./g,'')) || 0;
+}
+
+function rupiah(n){
+return "Rp " + n.toLocaleString("id-ID");
+}
+
+/* LOADING PROFESIONAL */
+function loadingSimulasi(){
+
+document.getElementById("hasil").innerHTML = `
+<div class="spinner"></div>
+Memproses simulasi kredit...
+`;
+
+setTimeout(hitung,2000);
+
+}
+
+/* HITUNG SIMULASI */
+function hitung(){
+
+let pinjaman = getAngka(document.getElementById("pinjaman").value);
+let tenor = parseInt(document.getElementById("tenor").value);
+
+let bunga = 0.001;
+
+let bungaTotal = pinjaman * bunga * tenor;
+let totalBayar = pinjaman + bungaTotal;
+let cicilan = totalBayar / tenor;
+
+let hasilHTML = `
+Pinjaman : ${rupiah(pinjaman)} <br>
+Tenor : ${tenor} Bulan <br>
+Bunga : 0.01% / bulan <br><br>
+
+Total Bunga : ${rupiah(bungaTotal)} <br>
+Total Bayar : ${rupiah(totalBayar)} <br>
+Cicilan / bulan : ${rupiah(Math.round(cicilan))}
+`;
+
+document.getElementById("hasilSimulasi").innerHTML = hasilHTML;
+
+/* PINDAH HALAMAN */
+document.querySelector(".container").style.display="none";
+document.getElementById("halamanHasil").style.display="flex";
+
+}
+
+</script>
+<script>
+function updateLiveDateTime(){
+  const now = new Date();
+
+  const optionsDate = { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  };
+
+  const formattedDate = now.toLocaleDateString('id-ID', optionsDate);
+  const formattedTime = now.toLocaleTimeString('id-ID');
+
+  document.getElementById("liveDate").textContent = formattedDate;
+  document.getElementById("liveTime").textContent = formattedTime;
+}
+
+setInterval(updateLiveDateTime, 1000);
+updateLiveDateTime();
+</script>
+<script>
+
+function kirimWA(){
+
+let nama = document.getElementById("nama").value;
+let wa = document.getElementById("wa").value;
+let nik = document.getElementById("nik").value;
+let alamat = document.getElementById("alamat").value;
+
+let tujuan = document.getElementById("tujuan").value;
+let tujuanLain = document.getElementById("tujuanLain").value;
+
+if(tujuan === "lainnya"){
+tujuan = tujuanLain;
+}
+
+let pinjaman = document.getElementById("pinjaman").value;
+let tenor = document.getElementById("tenor").value;
+
+let pesan = `PENDAFTARAN KREDIT KOPDES MERAH PUTIH
+
+Nama : ${nama}
+No WhatsApp : ${wa}
+NIK : ${nik}
+Alamat : ${alamat}
+Tujuan Pinjam : ${tujuan}
+
+DATA SIMULASI
+Pinjaman : Rp ${pinjaman}
+Tenor : ${tenor} Bulan
+`;
+
+let url = "https://wa.me/6285169979913?text=" + encodeURIComponent(pesan);
+
+window.open(url,'_blank');
+
+}
+
+</script>
+<script>
+
+function cekTujuan(){
+
+let tujuan = document.getElementById("tujuan").value;
+
+if(tujuan === "lainnya"){
+document.getElementById("tujuanLain").style.display = "block";
+}else{
+document.getElementById("tujuanLain").style.display = "none";
+}
+
+}
+
+</script>
+</body>
+  </html>
